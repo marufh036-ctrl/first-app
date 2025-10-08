@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Information Form</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #2563eb, #9333ea);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .form-container {
+      background: white;
+      padding: 30px 35px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      max-width: 600px;
+      width: 100%;
+      transition: 0.3s ease;
+    }
+    .form-container:hover { transform: translateY(-3px); }
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    input:focus, select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      outline: none;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: linear-gradient(90deg, #2563eb, #9333ea);
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+    .btn-submit:hover {
+      background: linear-gradient(90deg, #1e40af, #7e22ce);
+    }
+    .last-code {
+      text-align: center;
+      background: #f1f5f9;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+    @media (max-width: 600px) {
+      .form-container { padding: 20px; }
+      h2 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <h2>Student Information</h2>
+    <div class="last-code">Last Code: <span id="lastCode">Loading...</span></div>
+
+    <form id="studentForm">
+      <label>Code No</label>
+      <input type="number" name="code_no" required />
+
+      <label>Student Name</label>
+      <input type="text" name="student_name" required />
+
+      <label>Class</label>
+      <select name="class" required>
+        <option value="">Select Class</option>
+        <option value="Play">Play</option>
+        <option value="Nursery">Nursery</option>
+        <option value="KG">KG</option>
+        <option value="One">One</option>
+      </select>
+
+      <label>Father's Name</label>
+      <input type="text" name="father_name" />
+
+      <label>Mother's Name</label>
+      <input type="text" name="mother_name" />
+
+      <label>Father's Mobile</label>
+      <input type="tel" name="father_mobile" />
+
+      <label>Mother's Mobile</label>
+      <input type="tel" name="mother_mobile" />
+
+      <label>Date</label>
+      <input type="date" name="date" />
+
+      <label>Date of Birth</label>
+      <input type="date" name="dob" />
+
+      <label>Blood Group</label>
+      <input type="text" name="blood_group" />
+
+      <label>Type of Student</label>
+      <select name="student_type" required>
+        <option value="">Select Type</option>
+        <option value="Residential">Residential</option>
+        <option value="Non-Residential">Non-Residential</option>
+      </select>
+
+      <label>Session</label>
+      <input type="text" name="session" />
+
+      <label>Reference</label>
+      <input type="text" name="reference" />
+
+      <label>Period</label>
+      <input type="text" name="period" />
+
+      <label>Month</label>
+      <input type="number" name="month" />
+
+      <label>From</label>
+      <input type="text" name="from_period" />
+
+      <label>To</label>
+      <input type="text" name="to_period" />
+
+      <button type="submit" class="btn-submit">Submit</button>
+    </form>
+  </div>
+
+  <script>
+const scriptURL = 'https://script.google.com/macros/s/AKfycbzmzeb5eUWoaozeH2_8PtmpqJkNJRbtxgoVRDysLpjWl39QiDdiCJMo-2WXcwQ4NssQoQ/exec';
+const lastCodeDisplay = document.getElementById('lastCode');
+const form = document.getElementById('studentForm');
+
+// ✅ Load last code
+async function loadLastCode() {
+  try {
+    const res = await fetch(`${scriptURL}?action=getLastCode`);
+    const data = await res.json();
+    lastCodeDisplay.textContent = data.lastCode || '0';
+  } catch (err) {
+    lastCodeDisplay.textContent = 'Error';
+  }
+}
+loadLastCode();
+
+// ✅ Submit form
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const formData = new FormData(form);
+  const data = {};
+  formData.forEach((v, k) => data[k] = v);
+
+  const orderedData = [
+    data.code_no,
+    data.student_name,
+    data.class,
+    data.father_name,
+    data.mother_name,
+    data.father_mobile,
+    data.mother_mobile,
+    data.date,
+    data.dob,
+    data.blood_group,
+    data.student_type,
+    data.session,
+    data.reference,
+    data.period,
+    data.month,
+    data.from_period,
+    data.to_period
+  ];
+
+  try {
+    // ✅ Check duplicate code
+    const checkRes = await fetch(`${scriptURL}?action=checkCode&code=${data.code_no}`);
+    const checkData = await checkRes.json();
+
+    if (checkData.exists) {
+      alert("❌ This Code Number already exists!");
+      return;
+    }
+
+    // ✅ Submit new record
+    const res = await fetch(scriptURL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'insert', row: orderedData })
+    });
+
+    const result = await res.text();
+    if (result.includes("Success")) {
+      alert("✅ Data submitted successfully!");
+      form.reset();
+      loadLastCode();
+    } else {
+      alert("⚠️ Error: " + result);
+    }
+
+  } catch (err) {
+    alert("❌ Error: " + err.message);
+  }
+});
+</script>
+
+</body>
+</html>
